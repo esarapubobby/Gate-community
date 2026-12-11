@@ -12,6 +12,8 @@ public class AudioDirector : MonoBehaviour
     [Header("Ambient loops")]
     public AudioClip music;
     public AudioClip nature;
+
+    public AudioClip ButtonClick;
     [Range(0f, 1f)] public float musicVolume = 0.30f;
     [Range(0f, 1f)] public float natureVolume = 0.35f;
 
@@ -20,6 +22,9 @@ public class AudioDirector : MonoBehaviour
     public AudioClip bell;
     [Range(0f, 1f)] public float welcomeVolume = 0.85f;
     [Range(0f, 1f)] public float bellVolume = 0.55f;
+
+    public AudioClip gateOpen;
+    [Range(0f, 1f)] public float gateVolume = 0.8f;
 
     AudioSource musicSource;
     AudioSource natureSource;
@@ -62,6 +67,14 @@ public class AudioDirector : MonoBehaviour
             natureSource.Play();
         }
     }
+    public static void PlayGateOpen()
+    {
+        if (Instance != null)
+            Instance.PlayOneShot(
+                Instance.gateOpen,
+                Instance.gateVolume
+            );
+    }
 
     void OnDestroy()
     {
@@ -84,5 +97,10 @@ public class AudioDirector : MonoBehaviour
     public static void PlayBell()
     {
         if (Instance != null) Instance.PlayOneShot(Instance.bell, Instance.bellVolume);
+    }
+
+    public void playButtonClick()
+    {
+        oneShot.PlayOneShot(ButtonClick);
     }
 }

@@ -1,20 +1,16 @@
+
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Attached to the "GateTrigger" object (a trigger volume placed between
-/// the player's start position and the gate). Polls for the player
-/// entering the volume, then plays the existing gate animation and
-/// freezes it on the last frame so the gate stays open.
-/// </summary>
 public class GateTrigger : MonoBehaviour
 {
-    public Transform player;              // the FirstPersonController player transform
-    public Animator gateAnimator;         // Animator on the gate (controller "gateUnity2")
+    [Header("Gate")]
+    public Transform player;
+    public Animator gateAnimator;
     public string gateStateName = "Gate Animation";
     public float triggerRadius = 3f;
-    public float openDuration = 1f;       // length of the existing clip
-    [Tooltip("Seconds after the gate starts opening before the welcome message appears.")]
+
+    [Header("Welcome Message")]
     public float welcomeDelay = 0.9f;
 
     private bool gateOpen;
@@ -24,8 +20,7 @@ public class GateTrigger : MonoBehaviour
     void Awake()
     {
         ResolveAnimator();
-        // The controller has a single looping state that would otherwise play on
-        // scene start. Keep the gate closed until the player approaches.
+
         if (gateAnimator != null)
         {
             gateAnimator.Play(gateStateName, 0, 0f);
@@ -37,25 +32,32 @@ public class GateTrigger : MonoBehaviour
     void ResolveAnimator()
     {
         if (gateAnimator != null) return;
-        var gate = GameObject.Find("environmnet/final fence gate ex/gateUnity2");
-        if (gate != null) gateAnimator = gate.GetComponent<Animator>();
+
+        var gate = GameObject.Find(
+            "environmnet/final fence gate ex/gateUnity2"
+        );
+
+        if (gate != null)
+            gateAnimator = gate.GetComponent<Animator>();
     }
 
     void Update()
     {
-        if (player == null)
-            return;
+        if (player == null) return;
 
-        if (!gateOpen && Vector3.Distance(player.position, transform.position) < triggerRadius)
+        if (!gateOpen &&
+            Vector3.Distance(player.position, transform.position) < triggerRadius)
         {
             OpenGate();
         }
 
-        // Greet them as soon as the gate is open (no need to walk through first).
-        if (gateOpen && !welcomeShown && Time.time >= gateOpenedAt + welcomeDelay)
+        if (gateOpen && !welcomeShown &&
+            Time.time >= gateOpenedAt + welcomeDelay)
         {
             welcomeShown = true;
+
             var welcome = FindFirstObjectByType<WelcomeUI>();
+
             if (welcome != null)
                 welcome.Show();
         }
@@ -63,34 +65,42 @@ public class GateTrigger : MonoBehaviour
 
     public void OpenGate()
     {
-        if (gateOpen)
+        if (gateOpen) return;
+
+        ResolveAnimator();
+
+        if (gateAnimator == null)
+        {
+            Debug.LogWarning("GateTrigger: No gate Animator found.");
             return;
+        }
+
         gateOpen = true;
         gateOpenedAt = Time.time;
 
-        if (gateAnimator == null)
-        {
-            var gate = GameObject.Find("environmnet/final fence gate ex/gateUnity2");
-            if (gate != null)
-                gateAnimator = gate.GetComponent<Animator>();
-        }
-
-        if (gateAnimator == null)
-        {
-            Debug.LogWarning("GateTrigger: no gate Animator assigned/found.");
-            return;
-        }
+        AudioDirector.PlayGateOpen();
 
         gateAnimator.enabled = true;
         gateAnimator.speed = 1f;
         gateAnimator.Play(gateStateName, 0, 0f);
-        StartCoroutine(FreezeOpen());
+        gateAnimator.Update(0f);
+
+        float animationLength =
+            gateAnimator.GetCurrentAnimatorStateInfo(0).length;
+
+        Debug.Log("Gate animation length: " + animationLength);
+
+        StartCoroutine(PlayAndFreeze(animationLength));
     }
 
-    IEnumerator FreezeOpen()
+    IEnumerator PlayAndFreeze(float animationLength)
     {
-        // Let the existing clip play once, then hold the last frame.
-        yield return new WaitForSeconds(Mathf.Max(0.1f, openDuration - 0.02f));
+        // Wait until almost the end of the animation.
+        float waitTime = Mathf.Max(0.01f, animationLength - 0.03f);
+
+        yield return new WaitForSeconds(waitTime);
+
+        // Freeze the gate in its open position.
         gateAnimator.speed = 0f;
     }
 }

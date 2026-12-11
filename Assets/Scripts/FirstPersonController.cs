@@ -15,6 +15,12 @@ public class FirstPersonController : MonoBehaviour
     public Transform playerCamera;
     public float mouseSensitivity = 0.1f;
     public float maxLookAngle = 80f;
+    [Header("Player Audio")]
+    public AudioSource footstepSource;
+    public AudioClip jumpSound;
+    public float footstepInterval = 0.5f;
+
+    private float footstepTimer;
 
     private CharacterController controller;
     private float verticalVelocity;
@@ -23,9 +29,6 @@ public class FirstPersonController : MonoBehaviour
     private void Start()
     {
         controller = GetComponent<CharacterController>();
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
     }
 
     private void Update()
@@ -111,6 +114,7 @@ public class FirstPersonController : MonoBehaviour
             verticalVelocity = Mathf.Sqrt(
                 jumpHeight * -2f * gravity
             );
+            footstepSource.PlayOneShot(jumpSound);
         }
 
         // Gravity
@@ -121,5 +125,22 @@ public class FirstPersonController : MonoBehaviour
             Vector3.up * verticalVelocity;
 
         controller.Move(velocity * Time.deltaTime);
+
+        // Footstep sounds
+        bool isMoving = move.magnitude > 0.1f && controller.isGrounded;
+
+        if (isMoving)
+        {
+            if (!footstepSource.isPlaying)
+                footstepSource.Play();
+
+            footstepSource.pitch =
+                Keyboard.current.leftShiftKey.isPressed ? 1.5f : 1f;
+        }
+        else
+        {
+            if (footstepSource.isPlaying)
+                footstepSource.Stop();
+        }
     }
 }

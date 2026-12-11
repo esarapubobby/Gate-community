@@ -117,7 +117,7 @@ public static class EntranceSetup
         var gt = gtGO.AddComponent<GateTrigger>();
         gt.player = player.transform;
         gt.triggerRadius = 3.4f;
-        gt.openDuration = 1f;
+        
 
         var gateRoot = GameObject.Find("environmnet/final fence gate ex");
         if (gateRoot != null)
