@@ -44,18 +44,7 @@ public static class AudioSetup
         dir.welcomeVolume = 0.9f;
         dir.bellVolume = 0.6f;
 
-        // ---- footsteps -------------------------------------------------------
-        var player = GameObject.Find("Player");
-        if (player != null)
-        {
-            var fs = player.GetComponent<FootstepAudio>();
-            if (fs == null) fs = player.AddComponent<FootstepAudio>();
-            var step = Clip(stepPath);
-            fs.clips = step != null ? new[] { step } : new AudioClip[0];
-            fs.volume = 0.4f;
-            fs.walkInterval = 0.5f;
-            fs.runInterval = 0.33f;
-        }
+
 
         // ---- welcome delay ---------------------------------------------------
         var gt = Object.FindFirstObjectByType<GateTrigger>();
