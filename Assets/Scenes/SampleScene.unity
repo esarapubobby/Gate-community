@@ -2776,7 +2776,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioDirector
   music: {fileID: 8300000, guid: ba9f14f6b093885479869b42f2fdecf8, type: 3}
   nature: {fileID: 8300000, guid: 27839ade35cdc014a9e973d5151717f0, type: 3}
-  musicVolume: 0.372
+  musicVolume: 0.457
   natureVolume: 0.362
   welcome: {fileID: 8300000, guid: 67ba574918f06814387eb1d93a33e466, type: 3}
   bell: {fileID: 8300000, guid: d5c0a04c4081b084dbbded9ce7d2cdc3, type: 3}
